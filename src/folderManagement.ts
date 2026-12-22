@@ -1,21 +1,20 @@
-import fs = require('fs');
-import path = require('path');
-import { FolderStructureSettings } from './folderStructure.settings';
-import { ProjectConfig, ProjectFolder, Subfolder  } from './folderStructure.interfaces';
-
-const vscode = require('vscode');
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import type { FolderEntry, FolderNode } from './folderStructure.interfaces';
+import { getFolderStructure, getRootPath, showDetailedLog } from './folderStructure.settings';
 
 export class FolderManagement {
 
-    declare useDetailLog: boolean;
+    private useDetailLog = false;
     
     /**
      * Create folder structure for a pre-define (selected) project.
      * @returns 
      */
     async createProjectStructure() {
-        const folderStructure = FolderStructureSettings.GetFolderStructureConfig();
-        this.useDetailLog = FolderStructureSettings.ShowDetailedLog();
+        const folderStructure = getFolderStructure();
+        this.useDetailLog = showDetailedLog();
 
         // Check if exists folder structure and projects configured, otherwise do nothing 
         if (!folderStructure || !folderStructure.projects) {
@@ -24,7 +23,7 @@ export class FolderManagement {
         }
 
         // List all projects available in the configuration
-        const projectNames = FolderStructureSettings.GetProjectList();
+        const projectNames = Object.keys(folderStructure.projects);
 
         // Prompt user to select a project
 		const selectedProject = await vscode.window.showQuickPick(projectNames, {
@@ -38,16 +37,16 @@ export class FolderManagement {
 		}
 
         // Access the configuration of the selected project
-        const selectedProjectConfig = folderStructure.projects[selectedProject] as ProjectConfig;
+        const selectedProjectConfig = folderStructure.projects[selectedProject];
 
         // Define the project root folder path
-        const rootPath = FolderStructureSettings.GetRootPath();
+        const rootPath = getRootPath();
 
         // Process the selected project configuration
 		if (selectedProjectConfig.folders) {
-            selectedProjectConfig.folders.forEach((folder: ProjectFolder) => {
+            selectedProjectConfig.folders.forEach((folder: FolderEntry) => {
                // Process each folder
-               this.processFolder(folder, rootPath);
+               this.processFolder(folder as FolderNode, rootPath);
             });
 
             vscode.window.showInformationMessage(`Folder structure for '${selectedProject}' processed successfully!`);
@@ -61,7 +60,7 @@ export class FolderManagement {
      * @param folder 
      * @param rootPath 
      */
-    processFolder(folder: ProjectFolder, rootPath: string) {
+    processFolder(folder: FolderNode, rootPath: string) {
         // Get folder name
         const folderName = folder.name;
         
@@ -80,7 +79,7 @@ export class FolderManagement {
      * @param folder 
      * @param rootPath 
      */
-    processSubfolder(folder: ProjectFolder | Subfolder, rootPath: string) {
+    processSubfolder(folder: FolderNode, rootPath: string) {
         if (folder.subfolders) { // string and subfolder
             let folderPath: string;
 
@@ -92,7 +91,7 @@ export class FolderManagement {
                 this.checkAndOrCreateNewFolder(folderPath,folder.subfolders);
             } else {
                 // Process subfolders if available
-                folder.subfolders.forEach((subfolder: Subfolder | string) => {
+                folder.subfolders.forEach((subfolder: FolderEntry) => {
                     if (typeof subfolder === 'string') {
                         // Create the full path to the desired folder
                         folderPath = path.join(rootPath, subfolder);
