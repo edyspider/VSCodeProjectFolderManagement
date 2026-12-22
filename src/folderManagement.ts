@@ -1,145 +1,63 @@
-import * as fs from 'node:fs';
+import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import type { FolderEntry, FolderNode } from './folderStructure.interfaces';
-import { getFolderStructure, getRootPath, showDetailedLog } from './folderStructure.settings';
+import { listFolderPaths } from './folderStructure.paths';
+import { getFolderStructure, showDetailedLog } from './folderStructure.settings';
 
 export class FolderManagement {
+    constructor(private readonly log: vscode.OutputChannel) {}
 
-    private useDetailLog = false;
-    
-    /**
-     * Create folder structure for a pre-define (selected) project.
-     * @returns 
-     */
-    async createProjectStructure() {
-        const folderStructure = getFolderStructure();
-        this.useDetailLog = showDetailedLog();
+    async createProjectStructure(): Promise<void> {
+        const workspaceFolder = await this.selectWorkspaceFolder();
+        if (!workspaceFolder) {
+            return;
+        }
 
-        // Check if exists folder structure and projects configured, otherwise do nothing 
-        if (!folderStructure || !folderStructure.projects) {
+        const projects = getFolderStructure(workspaceFolder.uri).projects ?? {};
+        const projectNames = Object.keys(projects);
+        if (projectNames.length === 0) {
             vscode.window.showErrorMessage('No project structures found in configuration.');
             return;
         }
 
-        // List all projects available in the configuration
-        const projectNames = Object.keys(folderStructure.projects);
+        const projectName = await vscode.window.showQuickPick(projectNames, { placeHolder: 'Select project structure' });
+        if (!projectName) {
+            return;
+        }
 
-        // Prompt user to select a project
-		const selectedProject = await vscode.window.showQuickPick(projectNames, {
-			placeHolder: 'Select project structure'
-		});
-        
-        // If the user cancels the selection, do nothing
-		if (!selectedProject) {
-			vscode.window.showWarningMessage(`Folder structure creation cancelled!`);
-			return;
-		}
-
-        // Access the configuration of the selected project
-        const selectedProjectConfig = folderStructure.projects[selectedProject];
-
-        // Define the project root folder path
-        const rootPath = getRootPath();
-
-        // Process the selected project configuration
-		if (selectedProjectConfig.folders) {
-            selectedProjectConfig.folders.forEach((folder: FolderEntry) => {
-               // Process each folder
-               this.processFolder(folder as FolderNode, rootPath);
-            });
-
-            vscode.window.showInformationMessage(`Folder structure for '${selectedProject}' processed successfully!`);
-         } else {
-            vscode.window.showInformationMessage(`No folders found in the selected project: '${selectedProject}'!`);
+        try {
+            const folderPaths = listFolderPaths(projects[projectName].folders);
+            const created = await this.createFolders(workspaceFolder.uri, folderPaths);
+            vscode.window.showInformationMessage(
+                `'${projectName}' in '${workspaceFolder.name}': ${created} folder(s) created, ${folderPaths.length - created} already existed.`,
+            );
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            vscode.window.showErrorMessage(`Could not create the '${projectName}' folder structure: ${message}`);
         }
     }
 
-    /**
-     * Process a folder structure.
-     * @param folder 
-     * @param rootPath 
-     */
-    processFolder(folder: FolderNode, rootPath: string) {
-        // Get folder name
-        const folderName = folder.name;
-        
-        // Create the full path to the desired folder
-        const folderPath = path.join(rootPath, folderName);
-
-        // Check if the folder exists, if not create it
-		this.checkAndOrCreateNewFolder(folderPath,folderName);
-
-        // Check for subfolders and create if configured
-        this.processSubfolder(folder,folderPath);
+    private async selectWorkspaceFolder(): Promise<vscode.WorkspaceFolder | undefined> {
+        const folders = vscode.workspace.workspaceFolders ?? [];
+        if (folders.length === 0) {
+            vscode.window.showWarningMessage('Open a folder before creating a folder structure.');
+            return undefined;
+        }
+        return folders.length === 1 ? folders[0] : vscode.window.showWorkspaceFolderPick();
     }
 
-    /**
-     *  Process a subfolder structure.
-     * @param folder 
-     * @param rootPath 
-     */
-    processSubfolder(folder: FolderNode, rootPath: string) {
-        if (folder.subfolders) { // string and subfolder
-            let folderPath: string;
+    private async createFolders(root: vscode.Uri, folderPaths: string[]): Promise<number> {
+        const detailedLog = showDetailedLog(root);
+        let created = 0;
 
-            if (typeof folder.subfolders === 'string') {
-                // Create the full path to the desired folder
-                folderPath = path.join(rootPath, folder.subfolders);
-
-                // Check if the folder exists, if not create it
-                this.checkAndOrCreateNewFolder(folderPath,folder.subfolders);
-            } else {
-                // Process subfolders if available
-                folder.subfolders.forEach((subfolder: FolderEntry) => {
-                    if (typeof subfolder === 'string') {
-                        // Create the full path to the desired folder
-                        folderPath = path.join(rootPath, subfolder);
-
-                        // Check if the folder exists, if not create it
-                        this.checkAndOrCreateNewFolder(folderPath,subfolder);
-                    } else {    
-                        // Get subfolder name
-                        const subfolderName = subfolder.name;
-    
-                        // Create the full path to the desired folder
-                        folderPath = path.join(rootPath, subfolderName);
-    
-                        // Check if the folder exists, if not create it
-                        this.checkAndOrCreateNewFolder(folderPath,subfolderName);
-
-                        // Check for subfolders inside subfolder and create if configured
-                        if (subfolder.subfolders) {
-                            this.processSubfolder(subfolder,folderPath);
-                        }
-                    }
-                });
+        for (const folderPath of folderPaths) {
+            // mkdir returns undefined when the folder already exists.
+            const isNew = (await fs.mkdir(path.join(root.fsPath, folderPath), { recursive: true })) !== undefined;
+            created += isNew ? 1 : 0;
+            if (detailedLog) {
+                this.log.appendLine(`${isNew ? 'Created' : 'Already exists'}: ${folderPath}`);
             }
         }
-    }
-
-    /**
-     * Verify if folder already exists, if not then create it.
-     * @param folderPath 
-     * @param folderName 
-     */
-    checkAndOrCreateNewFolder(folderPath: string, folderName: string = "") {
-        if (!folderName) {
-            folderName = folderPath;
-        }
-
-        // Check if the folder exists
-        if (!fs.existsSync(folderPath)) {
-            // If the folder doesn't exist, create it
-            fs.mkdirSync(folderPath);
-
-            if (this.useDetailLog) {
-                console.log(`Creating folder '${folderName}' in path: '${folderPath}'`);
-            }
-        } else {
-            if (this.useDetailLog) {
-                console.log(`Folder '${folderName}' already exists in path: '${folderPath}'`);
-            }
-        }
+        return created;
     }
 }
