@@ -43,6 +43,59 @@
         "properties": {
           "vsCodeProjectFolderManagement.folderStructure": {
             "type": "object",
+            "scope": "resource",
+            "properties": {
+              "projects": {
+                "type": "object",
+                "description": "Folder structures, by project name. The name is shown in the selection list.",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "folders": {
+                      "type": "array",
+                      "description": "Folders created in the root of the project.",
+                      "items": {
+                        "type": ["string", "object"],
+                        "description": "Folder name, or an object with the name and the subfolders.",
+                        "minLength": 1,
+                        "required": ["name"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Folder name, relative to the parent folder."
+                          },
+                          "subfolders": {
+                            "type": ["string", "array"],
+                            "description": "One subfolder name, or a list of subfolders.",
+                            "items": {
+                              "type": ["string", "object"],
+                              "description": "Folder name, or an object with the name and the subfolders.",
+                              "minLength": 1,
+                              "required": ["name"],
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Folder name, relative to the parent folder."
+                                },
+                                "subfolders": {
+                                  "type": ["string", "array"],
+                                  "description": "One subfolder name, or a list of subfolders, in the same format."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "default": {
               "projects": {
                 "typescript": {
@@ -178,8 +231,9 @@
           },
           "vsCodeProjectFolderManagement.showDetailedLog": {
             "type": "boolean",
-            "default": "true",
-            "description": "Show log for all folder creation."
+            "scope": "resource",
+            "default": true,
+            "description": "List every folder in the 'Project Folder Management' output channel."
           }
         }
       }
