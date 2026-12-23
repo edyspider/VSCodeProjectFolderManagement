@@ -11,3 +11,7 @@ node_modules/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Written by the integration tests
+test-fixtures/workspace/*
+!test-fixtures/workspace/.gitkeep

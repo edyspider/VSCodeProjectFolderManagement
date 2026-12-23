@@ -56,10 +56,15 @@
                       "type": "array",
                       "description": "Folders created in the root of the project.",
                       "items": {
-                        "type": ["string", "object"],
+                        "type": [
+                          "string",
+                          "object"
+                        ],
                         "description": "Folder name, or an object with the name and the subfolders.",
                         "minLength": 1,
-                        "required": ["name"],
+                        "required": [
+                          "name"
+                        ],
                         "additionalProperties": false,
                         "properties": {
                           "name": {
@@ -68,13 +73,21 @@
                             "description": "Folder name, relative to the parent folder."
                           },
                           "subfolders": {
-                            "type": ["string", "array"],
+                            "type": [
+                              "string",
+                              "array"
+                            ],
                             "description": "One subfolder name, or a list of subfolders.",
                             "items": {
-                              "type": ["string", "object"],
+                              "type": [
+                                "string",
+                                "object"
+                              ],
                               "description": "Folder name, or an object with the name and the subfolders.",
                               "minLength": 1,
-                              "required": ["name"],
+                              "required": [
+                                "name"
+                              ],
                               "additionalProperties": false,
                               "properties": {
                                 "name": {
@@ -83,7 +96,10 @@
                                   "description": "Folder name, relative to the parent folder."
                                 },
                                 "subfolders": {
-                                  "type": ["string", "array"],
+                                  "type": [
+                                    "string",
+                                    "array"
+                                  ],
                                   "description": "One subfolder name, or a list of subfolders, in the same format."
                                 }
                               }
@@ -243,12 +259,19 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "pretest": "npm run compile",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --test \"out/test/unit/**/*.test.js\"",
+    "test:integration": "vscode-test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.43",
     "@types/vscode": "1.95.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
     "eslint": "^10.17.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"
