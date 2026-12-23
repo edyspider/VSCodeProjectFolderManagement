@@ -1,20 +1,14 @@
-// interfaces.ts
-interface Subfolder {
-   name: string;
-   subfolders?: string[];
+export interface FolderNode {
+    name: string;
+    subfolders?: string | FolderEntry[];
 }
 
-interface ProjectFolder {
-   name: string;
-   subfolders?: Subfolder[] | string[];
+export type FolderEntry = string | FolderNode;
+
+export interface ProjectConfig {
+    folders?: FolderEntry[];
 }
 
-interface ProjectConfig {
-   folders?: ProjectFolder[];
+export interface FolderStructure {
+    projects?: Record<string, ProjectConfig>;
 }
-
-interface FolderStructure {
-   projects?: Record<string, ProjectConfig>;
-}
- 
- export { FolderStructure, ProjectConfig, ProjectFolder, Subfolder };

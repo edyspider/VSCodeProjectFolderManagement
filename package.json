@@ -3,35 +3,32 @@
   "displayName": "VSCode Project Folder Management",
   "description": "Create and manage folder structures for VSCode projects.",
   "publisher": "EdySpider",
-	"icon": "img/icon.png",
-	"author": {
-		"name": "EdySpider",
-		"url": "https://github.com/edyspider"
-	},
-  "version": "1.0.2",
+  "icon": "img/icon.png",
+  "author": {
+    "name": "EdySpider",
+    "url": "https://github.com/edyspider"
+  },
+  "version": "1.1.0",
   "license": "MIT",
   "bugs": {
-		"url": "https://github.com/edyspider/VSCodeProjectFolderManagement/issues"
-	},
+    "url": "https://github.com/edyspider/VSCodeProjectFolderManagement/issues"
+  },
   "categories": [
     "Other"
   ],
   "keywords": [
-		"Folder",
+    "Folder",
     "Folder Structure",
     "Project",
     "Project Folder",
     "Project Folder Structure",
     "Project Management",
     "Project Structure",
-		"Structure"
-	],
+    "Structure"
+  ],
   "engines": {
-    "vscode": "^1.86.0"
+    "vscode": "^1.95.0"
   },
-  "activationEvents": [
-    
- ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
@@ -46,6 +43,75 @@
         "properties": {
           "vsCodeProjectFolderManagement.folderStructure": {
             "type": "object",
+            "scope": "resource",
+            "properties": {
+              "projects": {
+                "type": "object",
+                "description": "Folder structures, by project name. The name is shown in the selection list.",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "folders": {
+                      "type": "array",
+                      "description": "Folders created in the root of the project.",
+                      "items": {
+                        "type": [
+                          "string",
+                          "object"
+                        ],
+                        "description": "Folder name, or an object with the name and the subfolders.",
+                        "minLength": 1,
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Folder name, relative to the parent folder."
+                          },
+                          "subfolders": {
+                            "type": [
+                              "string",
+                              "array"
+                            ],
+                            "description": "One subfolder name, or a list of subfolders.",
+                            "items": {
+                              "type": [
+                                "string",
+                                "object"
+                              ],
+                              "description": "Folder name, or an object with the name and the subfolders.",
+                              "minLength": 1,
+                              "required": [
+                                "name"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Folder name, relative to the parent folder."
+                                },
+                                "subfolders": {
+                                  "type": [
+                                    "string",
+                                    "array"
+                                  ],
+                                  "description": "One subfolder name, or a list of subfolders, in the same format."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "default": {
               "projects": {
                 "typescript": {
@@ -98,43 +164,43 @@
                 },
                 "al": {
                   "folders": [
-                      {
-                          "name": "logo"
-                      },
-                      {
-                          "name": "src",
+                    {
+                      "name": "logo"
+                    },
+                    {
+                      "name": "src",
+                      "subfolders": [
+                        {
+                          "name": "codeunit"
+                        },
+                        {
+                          "name": "controladdin",
                           "subfolders": [
-                              {
-                                "name": "codeunit"
-                              },
-                              {
-                                "name": "controladdin",
-                                "subfolders": [
-                                  "css",
-                                  "js"
-                                ]
-                              },
-                              {
-                                "name": "enum"
-                              },
-                              {
-                                "name": "page"
-                              },
-                              {
-                                "name": "permissionset"
-                              },
-                              {
-                                "name": "report",
-                                "subfolders": "layout"
-                              },
-                              {
-                                "name": "table"
-                              }
+                            "css",
+                            "js"
                           ]
-                      },
-                      {
-                          "name": "translations"
-                      }
+                        },
+                        {
+                          "name": "enum"
+                        },
+                        {
+                          "name": "page"
+                        },
+                        {
+                          "name": "permissionset"
+                        },
+                        {
+                          "name": "report",
+                          "subfolders": "layout"
+                        },
+                        {
+                          "name": "table"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "translations"
+                    }
                   ]
                 },
                 "html": {
@@ -181,39 +247,37 @@
           },
           "vsCodeProjectFolderManagement.showDetailedLog": {
             "type": "boolean",
-            "default": "true",
-            "description": "Show log for all folder creation."
+            "scope": "resource",
+            "default": true,
+            "description": "List every folder in the 'Project Folder Management' output channel."
           }
         }
       }
     ]
   },
-  "files": [
-    "out",
-    "images",
-    "folderStructure.json"
-  ],
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
-    "test": "vscode-test"
+    "lint": "eslint src",
+    "pretest": "npm run compile",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --test \"out/test/unit/**/*.test.js\"",
+    "test:integration": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.86.0",
-    "@types/mocha": "^10.0.6",
-    "@types/node": "18.x",
-    "@typescript-eslint/eslint-plugin": "^6.15.0",
-    "@typescript-eslint/parser": "^6.15.0",
-    "eslint": "^8.56.0",
-    "typescript": "^5.3.3",
-    "@vscode/test-cli": "^0.0.4",
-    "@vscode/test-electron": "^2.3.8"
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.95.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
   },
   "repository": {
-		"type": "git",
-		"url": "https://github.com/edyspider/VSCodeProjectFolderManagement"
-	}
+    "type": "git",
+    "url": "https://github.com/edyspider/VSCodeProjectFolderManagement"
+  }
 }

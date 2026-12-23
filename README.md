@@ -1,12 +1,14 @@
 #
 
 <p align="center">
-  <img width="" src="https://raw.githubusercontent.com/edyspider/VSCodeProjectFolderManagement/master/img/banner.png" align="center" alt="GitHub Readme Stats" />
+  <img
+    src="https://raw.githubusercontent.com/edyspider/VSCodeProjectFolderManagement/main/img/banner.png"
+    align="center" alt="VSCode Project Folder Management" />
   <h1 align="center">VSCode Project Folder Management</h1>
 </p>
 
 <p align="center">
-  <a href="https://github.com/edyspider/VSCodeProjectFolderManagement/blob/master/LICENSE">
+  <a href="https://github.com/edyspider/VSCodeProjectFolderManagement/blob/main/LICENSE">
     <img alt="License" src="https://img.shields.io/github/license/edyspider/vscodeprojectfoldermanagement">
   </a>
   <a href="https://marketplace.visualstudio.com/items?itemName=EdySpider.vscodeprojectfoldermanagement">
@@ -18,6 +20,9 @@
   <a href="https://github.com/edyspider/VSCodeProjectFolderManagement/tags">
     <img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/edyspider/VSCodeProjectFolderManagement">
   </a>
+  <a href="https://github.com/edyspider/VSCodeProjectFolderManagement/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/edyspider/VSCodeProjectFolderManagement/actions/workflows/ci.yml/badge.svg">
+  </a>
   <a href="https://github.com/edyspider/VSCodeProjectFolderManagement/issues">
     <img alt="GitHub issues" src="https://img.shields.io/github/issues/edyspider/VSCodeProjectFolderManagement">
   </a>
@@ -27,8 +32,61 @@
 
 ## Features
 
-This extension allows you to create and manage folder structures for VSCode projects.
-You can set multiple folder structures by defining **projects** and it is possible to define several subfolder layers that best suit your needs.
+This extension creates the folder structure of a project with a single command.
+
+- Pick one of the included structures: `typescript`, `python`, `al`, `html` or `mvc`.
+- Add your own structures in the settings, with as many subfolder levels as you need.
+- Folders that already exist are kept, with everything inside them.
+- Works with a single folder and with multi-root workspaces, where it asks you to pick the folder.
+
+---
+
+## Requirements
+
+- `Visual Studio Code` 1.95 or later.
+
+---
+
+## Commands
+
+- `ES-PFM: Create Project Folder Structure`: creates the folders of the selected project structure in the open folder.
+
+---
+
+## Settings
+
+- `vsCodeProjectFolderManagement.folderStructure`: folder structures, by project name.
+- `vsCodeProjectFolderManagement.showDetailedLog`: lists every folder in the **Project Folder Management** output channel. The default is `true`.
+
+### Add your own structure
+
+Each entry of `projects` is a structure, and its name is shown in the selection list.
+A folder can be just a name, or an object with `name` and `subfolders`:
+
+```json
+"vsCodeProjectFolderManagement.folderStructure": {
+  "projects": {
+    "my-project": {
+      "folders": [
+        "docs",
+        {
+          "name": "src",
+          "subfolders": [
+            "app",
+            { "name": "test", "subfolders": ["unit", "integration"] }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+- `subfolders` is a list, or a single name, such as `"subfolders": "layout"`.
+- Your structures are added to the included ones. To change an included structure, use the same name.
+- Names are relative to the project. Absolute paths and `..` are not allowed.
+
+The included structures use the same format:
 
 ![Projects configuration](img/content/projects-config.png)
 
@@ -36,40 +94,25 @@ You can set multiple folder structures by defining **projects** and it is possib
 
 ---
 
-## Requirements
-
-* `Visual Studio Code`.
-
----
-
-## Settings
-
-* `vsCodeProjectFolderManagement.folderStructure`: This configuration allows you to define folder structure for different projects.
-* `vsCodeProjectFolderManagement.showDetailedLog`: This configuration shows the creation log for all folders.
-
----
-
-## Commands
-
-This extension contributes the following commands:
-
-* `ES-PFM: Create Project Folder Structure`: This command creates the folder structure for a VSCode project.
-
----
-
 ## Known Issues
 
-There are no reported issues.
+See the [open issues](https://github.com/edyspider/VSCodeProjectFolderManagement/issues) on GitHub.
+
+---
+
+## Release Notes
+
+See the [CHANGELOG](CHANGELOG.md) for all versions.
 
 ---
 
 ## Authors
 
-* [**EdySpider**](https://github.com/edyspider/)
+- [**EdySpider**](https://github.com/edyspider/)
 
 ---
 
 ## License
 
-* **[MIT license](https://github.com/edyspider/VSCodeProjectFolderManagement/blob/master/LICENSE)**
-* Copyright 2024 &copy; [EdySpider](https://github.com/edyspider/)
+- **[MIT license](https://github.com/edyspider/VSCodeProjectFolderManagement/blob/main/LICENSE)**
+- Copyright 2024-2026 &copy; [EdySpider](https://github.com/edyspider/)
